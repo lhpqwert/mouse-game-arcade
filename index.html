@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ff5c4d">
+  <meta name="description" content="60 mouse-only English mini games, each with five levels.">
+  <title>Click & Learn English Arcade</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="home-page">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Click and Learn home">
+      <img class="brand-avatar" src="assets/avatar.jpg" alt="Click & Learn mascot">
+      <span><strong>CLICK & LEARN</strong><small>English Arcade</small></span>
+    </a>
+    <div class="site-stat"><strong>60</strong><span>games</span></div>
+    <div class="site-stat"><strong>300</strong><span>levels</span></div>
+    <button class="icon-button" id="soundToggle" type="button" title="Sound on" aria-label="Toggle sound">♪</button>
+  </header>
+
+  <main>
+    <section class="intro-band">
+      <div class="intro-copy">
+        <span class="eyebrow">MOUSE-ONLY ENGLISH PRACTICE</span>
+        <h1>Pick a game.<br>Learn by clicking.</h1>
+        <p>Vocabulary, spelling, grammar, reading and everyday English. Every game is a five-level mini adventure.</p>
+        <div class="intro-actions">
+          <button class="primary-button" id="surpriseButton" type="button">▶ Surprise me</button>
+          <span id="progressSummary">0 of 60 games completed</span>
+        </div>
+      </div>
+      <div class="mascot-stage" aria-label="Arcade mascot">
+        <img src="assets/avatar.jpg" alt="A pink-eyed cartoon mascot">
+        <div><strong>Ready?</strong><span>Choose your first challenge!</span></div>
+      </div>
+    </section>
+
+    <section class="library" aria-labelledby="libraryTitle">
+      <div class="library-head">
+        <div><span class="eyebrow">GAME LIBRARY</span><h2 id="libraryTitle">All 60 games</h2></div>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="gameSearch" type="search" placeholder="Find a game" aria-label="Find a game"></label>
+      </div>
+      <nav class="filters" id="filters" aria-label="Game categories"></nav>
+      <div class="game-grid" id="gameGrid"></div>
+      <p class="empty-state" id="emptyState" hidden>No games found. Try another word.</p>
+    </section>
+  </main>
+
+  <footer><img src="assets/avatar.jpg" alt=""><span>Click & Learn English Arcade</span><span>60 games · 5 levels each · mouse only</span></footer>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
