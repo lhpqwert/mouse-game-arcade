@@ -1,13 +1,23 @@
-# Click & Learn English Arcade
+# 点击小宇宙
 
-60 independent, mouse-only English mini games. Every game contains five levels and is available at its own static URL under `games/<slug>/`.
+一个纯鼠标点击的小游戏大全：60 个不同主题，每个游戏 5 关，没有时间限制。选对当前题目后，还要点击“下一关”才会进入下一关。
 
-## Run locally
+## 本地运行
 
-The project has no build step or package dependencies. Open `index.html` directly, or serve the folder with any static file server.
+在项目目录执行：
 
 ```powershell
-npx --yes serve D:\workspace\english-click-arcade
+python -m http.server 4173
 ```
 
-Progress and best scores are stored in the browser with `localStorage`.
+然后打开 `http://127.0.0.1:4173/`。
+
+## 目录
+
+- `index.html`：游戏大厅，包含 60 张游戏卡片、搜索、分类和完成进度。
+- `data.js`：60 个游戏的标题、主题、五关数据和配色。
+- `game.js`：通用点击玩法引擎，支持选择、配对、排序、拼写、组句、收集和记忆翻牌。
+- `games/<slug>/index.html`：每个小游戏的独立子网站，共 60 个。
+- `assets/avatar.jpg`：使用的头像图片。
+
+进度保存在浏览器本地存储中，不需要后端服务。

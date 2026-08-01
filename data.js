@@ -1,418 +1,138 @@
 (function (global) {
-  const colors = ['#ff5c4d', '#1d9c8b', '#4078d8', '#8d63c7', '#ef8d22', '#e94f86'];
-  const soft = ['#ffe7e4', '#e0f5ef', '#e5edff', '#eee7f8', '#fff0d8', '#fde6ef'];
-  let id = 0;
-  const games = [];
-
-  const add = (slug, title, category, icon, description, levels) => {
-    const index = id++ % colors.length;
-    games.push({ id, slug, title, category, icon, description, color: colors[index], soft: soft[index], levels });
-  };
-  const choose = rows => rows.map(row => ({ type: 'choice', prompt: row[0], answer: String(row[1]), options: row.slice(1, 5).map(String), visual: row[5] || '' }));
-  const spell = rows => rows.map(row => ({ type: 'spell', prompt: row[1], answer: row[0].toUpperCase(), visual: row[2] || '' }));
-  const build = rows => rows.map(row => ({ type: 'build', prompt: row[0], answer: row[1] }));
-  const order = rows => rows.map(row => ({ type: 'order', prompt: row[0], items: row.slice(1) }));
-  const match = rows => rows.map(row => ({ type: 'match', prompt: row[0], pairs: row.slice(1) }));
-  const collect = rows => rows.map(row => ({ type: 'collect', prompt: row[0], options: row[1], answers: row[2] }));
-  const memory = rows => rows.map(row => ({ type: 'memory', prompt: row[0], pairs: row.slice(1) }));
-
-  // Vocabulary: 12 games
-  add('animal-parade', 'Animal Parade', 'Vocabulary', '🐾', 'Meet pets, farm animals and wild animals.', choose([
-    ['Which animal says “meow”?', 'cat', 'dog', 'duck', 'cow', '🐱'],
-    ['Which animal has a long trunk?', 'elephant', 'tiger', 'horse', 'rabbit', '🐘'],
-    ['Which animal gives us wool?', 'sheep', 'chicken', 'pig', 'goat', '🐑'],
-    ['Which animal lives in the ocean?', 'dolphin', 'lion', 'monkey', 'fox', '🐬'],
-    ['Which animal can hop with a pouch?', 'kangaroo', 'panda', 'zebra', 'bear', '🦘']
-  ]));
-  add('food-market', 'Food Market', 'Vocabulary', '🍎', 'Shop for fruit, vegetables and tasty meals.', choose([
-    ['Pick the fruit.', 'apple', 'bread', 'cheese', 'rice', '🍎'],
-    ['Which food is made from milk?', 'cheese', 'pasta', 'carrot', 'chicken', '🧀'],
-    ['Which one is a vegetable?', 'broccoli', 'banana', 'cookie', 'yogurt', '🥦'],
-    ['What do we spread on toast?', 'butter', 'soup', 'beans', 'noodles', '🧈'],
-    ['Which meal is usually eaten in the morning?', 'breakfast', 'dinner', 'dessert', 'snack', '🥣']
-  ]));
-  add('around-the-house', 'Around the House', 'Vocabulary', '🏠', 'Name rooms, furniture and useful objects.', choose([
-    ['Where do you sleep?', 'bedroom', 'kitchen', 'garage', 'garden', '🛏️'],
-    ['Which object keeps food cold?', 'fridge', 'lamp', 'sofa', 'mirror', '🧊'],
-    ['Where do you take a shower?', 'bathroom', 'living room', 'hall', 'balcony', '🚿'],
-    ['Which object do you sit on?', 'chair', 'shelf', 'clock', 'curtain', '🪑'],
-    ['What opens the front door?', 'key', 'pillow', 'plate', 'towel', '🔑']
-  ]));
-  add('school-bag', 'School Bag', 'Vocabulary', '🎒', 'Find classroom objects and school words.', choose([
-    ['What do you write with?', 'pencil', 'ruler', 'book', 'bag', '✏️'],
-    ['What removes pencil marks?', 'eraser', 'glue', 'scissors', 'crayon', '🧽'],
-    ['Where does a teacher write?', 'board', 'desk', 'door', 'floor', '🧑‍🏫'],
-    ['Which tool measures length?', 'ruler', 'marker', 'notebook', 'folder', '📏'],
-    ['Where do you borrow books?', 'library', 'canteen', 'playground', 'office', '📚']
-  ]));
-  add('dress-for-weather', 'Dress for Weather', 'Vocabulary', '🧥', 'Choose clothes for every kind of day.', choose([
-    ['What do you wear on your feet?', 'shoes', 'hat', 'gloves', 'scarf', '👟'],
-    ['What keeps you dry in rain?', 'raincoat', 'shorts', 'sandals', 'T-shirt', '🌧️'],
-    ['What keeps your hands warm?', 'gloves', 'boots', 'belt', 'cap', '🧤'],
-    ['What do you wear for swimming?', 'swimsuit', 'sweater', 'jacket', 'jeans', '🏊'],
-    ['What protects your eyes from bright sun?', 'sunglasses', 'socks', 'tie', 'skirt', '😎']
-  ]));
-  add('weather-watch', 'Weather Watch', 'Vocabulary', '⛅', 'Learn weather words and forecasts.', choose([
-    ['The sun is bright. It is…', 'sunny', 'foggy', 'stormy', 'snowy', '☀️'],
-    ['Water is falling from clouds. It is…', 'rainy', 'windy', 'dry', 'hot', '🌧️'],
-    ['You cannot see far. It is…', 'foggy', 'clear', 'warm', 'icy', '🌫️'],
-    ['Leaves are blowing around. It is…', 'windy', 'cloudy', 'sunny', 'wet', '💨'],
-    ['Thunder and lightning mean a…', 'storm', 'breeze', 'rainbow', 'frost', '⛈️']
-  ]));
-  add('body-builder', 'Body Builder', 'Vocabulary', '🖐️', 'Point out body parts and what they do.', choose([
-    ['What do you see with?', 'eyes', 'ears', 'nose', 'hands', '👀'],
-    ['What do you hear with?', 'ears', 'feet', 'teeth', 'hair', '👂'],
-    ['What helps you smell?', 'nose', 'mouth', 'arm', 'neck', '👃'],
-    ['What do you clap with?', 'hands', 'knees', 'shoulders', 'toes', '👏'],
-    ['What bends in the middle of your leg?', 'knee', 'elbow', 'wrist', 'chin', '🦵']
-  ]));
-  add('on-the-move', 'On the Move', 'Vocabulary', '🚲', 'Travel by land, sea and air.', choose([
-    ['Which vehicle has two wheels?', 'bicycle', 'bus', 'train', 'boat', '🚲'],
-    ['Which vehicle flies?', 'airplane', 'subway', 'taxi', 'ship', '✈️'],
-    ['Which vehicle travels on tracks?', 'train', 'scooter', 'van', 'ferry', '🚆'],
-    ['Which vehicle travels across water?', 'boat', 'truck', 'tram', 'motorbike', '⛵'],
-    ['Which vehicle takes sick people to hospital?', 'ambulance', 'tractor', 'coach', 'helicopter', '🚑']
-  ]));
-  add('nature-trail', 'Nature Trail', 'Vocabulary', '🌿', 'Explore plants, landscapes and the outdoors.', choose([
-    ['Which part of a tree grows underground?', 'roots', 'leaves', 'branches', 'flowers', '🌳'],
-    ['A small river is a…', 'stream', 'hill', 'field', 'cave', '🏞️'],
-    ['Land surrounded by water is an…', 'island', 'forest', 'desert', 'valley', '🏝️'],
-    ['Where is it very dry and sandy?', 'desert', 'jungle', 'lake', 'waterfall', '🏜️'],
-    ['What appears after rain and sunshine?', 'rainbow', 'thunder', 'shadow', 'snowflake', '🌈']
-  ]));
-  add('job-match', 'Job Match', 'Vocabulary', '🧑‍🚒', 'Match people with the work they do.', match([
-    ['Match each worker to the job.', ['doctor', 'helps sick people'], ['chef', 'cooks meals'], ['teacher', 'helps students learn']],
-    ['Match each worker to the place.', ['pilot', 'airplane'], ['farmer', 'farm'], ['librarian', 'library']],
-    ['Match each worker to the tool.', ['artist', 'paintbrush'], ['builder', 'hammer'], ['photographer', 'camera']],
-    ['Match each worker to the service.', ['firefighter', 'puts out fires'], ['dentist', 'checks teeth'], ['mechanic', 'repairs cars']],
-    ['Match each worker to the product.', ['baker', 'bread'], ['writer', 'book'], ['tailor', 'clothes']]
-  ]));
-  add('color-lab', 'Color Lab', 'Vocabulary', '🎨', 'Mix, match and name colorful words.', choose([
-    ['What color is a ripe banana?', 'yellow', 'purple', 'blue', 'pink', '🍌'],
-    ['Red and blue make…', 'purple', 'green', 'orange', 'brown', '🔴 + 🔵'],
-    ['What color are most leaves?', 'green', 'gray', 'red', 'white', '🍃'],
-    ['Black and white make…', 'gray', 'gold', 'navy', 'beige', '⚫ + ⚪'],
-    ['Which color sounds like a fruit?', 'orange', 'violet', 'silver', 'black', '🍊']
-  ]));
-  add('shape-shop', 'Shape Shop', 'Vocabulary', '🔷', 'Recognize shapes and their features.', choose([
-    ['Which shape has three sides?', 'triangle', 'square', 'circle', 'rectangle', '🔺'],
-    ['Which shape has no corners?', 'circle', 'diamond', 'pentagon', 'square', '⚪'],
-    ['Which shape has four equal sides?', 'square', 'oval', 'triangle', 'semicircle', '⬜'],
-    ['Which shape has five sides?', 'pentagon', 'hexagon', 'rectangle', 'star', '⬟'],
-    ['A stop sign is usually an…', 'octagon', 'oval', 'triangle', 'diamond', '🛑']
-  ]));
-
-  // Spelling: 10 games
-  add('spell-animals', 'Spell the Animals', 'Spelling', '🐶', 'Build animal names one letter at a time.', spell([
-    ['CAT', 'Spell the pet that says meow.', '🐱'], ['FROG', 'Spell the animal that jumps by a pond.', '🐸'], ['HORSE', 'Spell the farm animal people can ride.', '🐴'], ['TIGER', 'Spell the striped wild cat.', '🐯'], ['RABBIT', 'Spell the animal with long ears.', '🐰']
-  ]));
-  add('spell-food', 'Spell the Food', 'Spelling', '🍓', 'Click letters to spell delicious foods.', spell([
-    ['RICE', 'Spell this grain.', '🍚'], ['PIZZA', 'Spell this round cheesy food.', '🍕'], ['APPLE', 'Spell this crunchy fruit.', '🍎'], ['BREAD', 'Spell this bakery food.', '🍞'], ['CARROT', 'Spell this orange vegetable.', '🥕']
-  ]));
-  add('spell-school', 'Spell at School', 'Spelling', '✏️', 'Build useful classroom words.', spell([
-    ['PEN', 'A small tool filled with ink.', '🖊️'], ['BOOK', 'You read it.', '📘'], ['DESK', 'A table for schoolwork.', '🪑'], ['RULER', 'It measures a straight line.', '📏'], ['PENCIL', 'You write and draw with it.', '✏️']
-  ]));
-  add('spell-places', 'Spell the Places', 'Spelling', '🏙️', 'Build the names of familiar places.', spell([
-    ['PARK', 'A green place to play.', '🌳'], ['SHOP', 'A place to buy things.', '🛍️'], ['BEACH', 'A sandy place by the sea.', '🏖️'], ['SCHOOL', 'A place to learn.', '🏫'], ['MARKET', 'A place with many sellers.', '🏪']
-  ]));
-  add('missing-letters', 'Missing Letters', 'Spelling', '🔤', 'Find the letters that complete each word.', choose([
-    ['C _ T', 'A', 'E', 'I', 'O', '🐱'], ['D O _', 'G', 'T', 'P', 'B', '🐶'], ['F I _ H', 'S', 'C', 'R', 'N', '🐟'], ['B I R _', 'D', 'T', 'K', 'G', '🐦'], ['H O U _ E', 'S', 'C', 'M', 'R', '🏠']
-  ]));
-  add('rhyming-pairs', 'Rhyming Pairs', 'Spelling', '🎵', 'Match words that end with the same sound.', match([
-    ['Match the rhyming words.', ['cat', 'hat'], ['sun', 'run'], ['log', 'frog']],
-    ['Match the rhyming words.', ['bee', 'tree'], ['cake', 'snake'], ['light', 'kite']],
-    ['Match the rhyming words.', ['moon', 'spoon'], ['star', 'car'], ['chair', 'bear']],
-    ['Match the rhyming words.', ['blue', 'shoe'], ['king', 'ring'], ['fox', 'box']],
-    ['Match the rhyming words.', ['mouse', 'house'], ['goat', 'boat'], ['pen', 'hen']]
-  ]));
-  add('word-families', 'Word Families', 'Spelling', '🏡', 'Collect words with the same ending sound.', collect([
-    ['Choose all the -at words.', ['cat', 'hat', 'dog', 'bat', 'sun', 'mat'], ['cat', 'hat', 'bat', 'mat']],
-    ['Choose all the -op words.', ['hop', 'top', 'cup', 'mop', 'map', 'shop'], ['hop', 'top', 'mop', 'shop']],
-    ['Choose all the -ig words.', ['pig', 'dig', 'bag', 'wig', 'fig', 'dog'], ['pig', 'dig', 'wig', 'fig']],
-    ['Choose all the -ake words.', ['cake', 'lake', 'bike', 'snake', 'make', 'duck'], ['cake', 'lake', 'snake', 'make']],
-    ['Choose all the -ight words.', ['light', 'night', 'right', 'rain', 'bright', 'road'], ['light', 'night', 'right', 'bright']]
-  ]));
-  add('silent-letter', 'Silent Letter', 'Spelling', '🤫', 'Spot letters that stay quiet.', choose([
-    ['Which letter is silent in KNEE?', 'K', 'N', 'E', 'none'],
-    ['Which letter is silent in LAMB?', 'B', 'L', 'A', 'M'],
-    ['Which letter is silent in WRITE?', 'W', 'R', 'T', 'E'],
-    ['Which letter is silent in CASTLE?', 'T', 'C', 'S', 'L'],
-    ['Which letter is silent in NIGHT?', 'G', 'N', 'H', 'T']
-  ]));
-  add('double-letter', 'Double Letter', 'Spelling', '✌️', 'Choose the correct double-letter spelling.', choose([
-    ['Which spelling is correct?', 'apple', 'aple', 'appple', 'appel'],
-    ['Which spelling is correct?', 'rabbit', 'rabit', 'rabbitt', 'rabbet'],
-    ['Which spelling is correct?', 'happy', 'hapy', 'happi', 'happpy'],
-    ['Which spelling is correct?', 'letter', 'leter', 'lettar', 'lettter'],
-    ['Which spelling is correct?', 'summer', 'sumer', 'summir', 'summmer']
-  ]));
-  add('alphabet-order', 'Alphabet Order', 'Spelling', '🔠', 'Click letters or words in ABC order.', order([
-    ['Click the letters in alphabet order.', 'A', 'B', 'C', 'D'],
-    ['Click the letters in alphabet order.', 'F', 'G', 'H', 'I'],
-    ['Click the words in dictionary order.', 'apple', 'ball', 'cat', 'dog'],
-    ['Click the words in dictionary order.', 'fish', 'goat', 'horse', 'lion'],
-    ['Click the words in dictionary order.', 'rain', 'snow', 'sun', 'wind']
-  ]));
-
-  // Grammar: 12 games
-  add('a-or-an', 'A or An?', 'Grammar', '🍎', 'Choose the right article for each noun.', choose([
-    ['___ apple', 'an', 'a', 'the', 'some'], ['___ banana', 'a', 'an', 'any', 'are'], ['___ elephant', 'an', 'a', 'one', 'is'], ['___ umbrella', 'an', 'a', 'some', 'the'], ['___ teacher', 'a', 'an', 'any', 'am']
-  ]));
-  add('one-or-many', 'One or Many', 'Grammar', '🐱🐱', 'Match singular nouns with their plurals.', match([
-    ['Match one with many.', ['cat', 'cats'], ['book', 'books'], ['tree', 'trees']],
-    ['Match one with many.', ['bus', 'buses'], ['box', 'boxes'], ['dish', 'dishes']],
-    ['Match one with many.', ['baby', 'babies'], ['city', 'cities'], ['story', 'stories']],
-    ['Match one with many.', ['child', 'children'], ['mouse', 'mice'], ['foot', 'feet']],
-    ['Match one with many.', ['leaf', 'leaves'], ['knife', 'knives'], ['wolf', 'wolves']]
-  ]));
-  add('pronoun-power', 'Pronoun Power', 'Grammar', '👤', 'Replace names and nouns with pronouns.', choose([
-    ['Mia is my friend. ___ is kind.', 'She', 'He', 'It', 'They'],
-    ['Tom has a bike. ___ rides it daily.', 'He', 'She', 'We', 'It'],
-    ['The dog is hungry. ___ wants food.', 'It', 'They', 'You', 'We'],
-    ['Sam and I are a team. ___ work together.', 'We', 'They', 'He', 'She'],
-    ['The children are outside. ___ are playing.', 'They', 'We', 'It', 'He']
-  ]));
-  add('verb-time', 'Verb Time', 'Grammar', '⏰', 'Choose verbs for now, yesterday and tomorrow.', choose([
-    ['Every day, I ___ to school.', 'walk', 'walked', 'walking', 'walks'],
-    ['Yesterday, we ___ football.', 'played', 'play', 'plays', 'playing'],
-    ['Right now, she is ___.', 'reading', 'read', 'reads', 'reader'],
-    ['Tomorrow, they will ___.', 'travel', 'traveled', 'travels', 'traveling'],
-    ['Last night, he ___ dinner.', 'cooked', 'cook', 'cooks', 'cooking']
-  ]));
-  add('is-are', 'Is or Are?', 'Grammar', '⚖️', 'Make subjects and verbs agree.', choose([
-    ['The cat ___ sleeping.', 'is', 'are', 'am', 'be'], ['The dogs ___ running.', 'are', 'is', 'am', 'was'], ['My shoes ___ blue.', 'are', 'is', 'am', 'be'], ['This book ___ funny.', 'is', 'are', 'am', 'were'], ['Lily and Ben ___ friends.', 'are', 'is', 'am', 'was']
-  ]));
-  add('preposition-place', 'Where Is It?', 'Grammar', '📍', 'Use prepositions to describe position.', choose([
-    ['The cat is ___ the box.', 'in', 'on', 'under', 'between', '📦🐱'],
-    ['The book is ___ the table.', 'on', 'in', 'behind', 'between', '📘'],
-    ['The shoes are ___ the bed.', 'under', 'above', 'in front of', 'on', '👟'],
-    ['The tree is ___ the house.', 'beside', 'inside', 'on', 'under', '🌳🏠'],
-    ['The ball is ___ the two boxes.', 'between', 'behind', 'above', 'in', '📦⚽📦']
-  ]));
-  add('adjective-match', 'Adjective Match', 'Grammar', '✨', 'Match describing words with their opposites.', match([
-    ['Match the opposite adjectives.', ['big', 'small'], ['hot', 'cold'], ['fast', 'slow']],
-    ['Match the opposite adjectives.', ['happy', 'sad'], ['clean', 'dirty'], ['easy', 'difficult']],
-    ['Match the opposite adjectives.', ['tall', 'short'], ['old', 'young'], ['light', 'heavy']],
-    ['Match the opposite adjectives.', ['loud', 'quiet'], ['soft', 'hard'], ['wet', 'dry']],
-    ['Match the opposite adjectives.', ['full', 'empty'], ['early', 'late'], ['bright', 'dark']]
-  ]));
-  add('opposite-match', 'Opposite Match', 'Grammar', '↔️', 'Connect action and direction opposites.', match([
-    ['Match the opposite words.', ['up', 'down'], ['left', 'right'], ['inside', 'outside']],
-    ['Match the opposite words.', ['open', 'close'], ['start', 'finish'], ['give', 'take']],
-    ['Match the opposite words.', ['buy', 'sell'], ['push', 'pull'], ['come', 'go']],
-    ['Match the opposite words.', ['laugh', 'cry'], ['remember', 'forget'], ['win', 'lose']],
-    ['Match the opposite words.', ['always', 'never'], ['before', 'after'], ['near', 'far']]
-  ]));
-  add('sentence-builder', 'Sentence Builder', 'Grammar', '🧱', 'Put words in the correct sentence order.', build([
-    ['Build a sentence.', 'I like apples'], ['Build a sentence.', 'The dog is sleeping'], ['Build a sentence.', 'We play after school'], ['Build a sentence.', 'My sister reads books'], ['Build a sentence.', 'They are cooking dinner']
-  ]));
-  add('question-builder', 'Question Builder', 'Grammar', '❓', 'Arrange words to make complete questions.', build([
-    ['Build a question.', 'What is your name'], ['Build a question.', 'Where do you live'], ['Build a question.', 'Do you like music'], ['Build a question.', 'Can she swim'], ['Build a question.', 'When does school start']
-  ]));
-  add('contraction-match', 'Contraction Match', 'Grammar', '🧲', 'Connect full forms with short forms.', match([
-    ['Match each contraction.', ['I am', "I'm"], ['you are', "you're"], ['we are', "we're"]],
-    ['Match each contraction.', ['he is', "he's"], ['she is', "she's"], ['it is', "it's"]],
-    ['Match each contraction.', ['do not', "don't"], ['cannot', "can't"], ['will not', "won't"]],
-    ['Match each contraction.', ['did not', "didn't"], ['is not', "isn't"], ['are not', "aren't"]],
-    ['Match each contraction.', ['I will', "I'll"], ['we will', "we'll"], ['they will', "they'll"]]
-  ]));
-  add('capital-letter', 'Capital Letter', 'Grammar', 'A', 'Choose the sentence with correct capitals.', choose([
-    ['Which sentence is correct?', 'My name is Eva.', 'my name is Eva.', 'My name is eva.', 'my Name is eva.'],
-    ['Which sentence is correct?', 'We visit London.', 'we visit london.', 'We visit london.', 'we Visit London.'],
-    ['Which sentence is correct?', 'Monday is busy.', 'monday is busy.', 'Monday Is busy.', 'monday Is Busy.'],
-    ['Which sentence is correct?', 'I like English.', 'i like english.', 'I like english.', 'i Like English.'],
-    ['Which sentence is correct?', 'Mr Brown is here.', 'mr brown is here.', 'Mr brown is here.', 'mr Brown Is here.']
-  ]));
-
-  // Reading: 12 games
-  add('tiny-riddles', 'Tiny Riddles', 'Reading', '💡', 'Read each clue and solve the riddle.', choose([
-    ['I have hands but cannot clap. What am I?', 'clock', 'robot', 'tree', 'chair', '🕰️'],
-    ['I have pages but I am not a tree. What am I?', 'book', 'window', 'phone', 'map', '📖'],
-    ['I get wetter as I dry you. What am I?', 'towel', 'rain', 'soap', 'river', '🧺'],
-    ['I have teeth but cannot bite. What am I?', 'comb', 'dog', 'zipper', 'fork', '🪮'],
-    ['I go up when rain comes down. What am I?', 'umbrella', 'cloud', 'kite', 'balloon', '☂️']
-  ]));
-  add('sign-detective', 'Sign Detective', 'Reading', '🪧', 'Understand short signs in everyday places.', choose([
-    ['“NO ENTRY” means…', 'Do not go in.', 'Come inside.', 'Buy a ticket.', 'Wait here.'],
-    ['“WET FLOOR” tells you to…', 'walk carefully', 'run quickly', 'sit down', 'take off shoes'],
-    ['“PUSH” on a door means…', 'move it away from you', 'pull it toward you', 'lock it', 'knock twice'],
-    ['“SOLD OUT” means…', 'none are left', 'it is free', 'pay later', 'the shop is closed'],
-    ['“KEEP QUIET” means…', 'make little noise', 'sing loudly', 'open the door', 'stand up']
-  ]));
-  add('true-or-false', 'True or False', 'Reading', '✅', 'Read simple facts and decide if they are true.', choose([
-    ['Birds have feathers.', 'True', 'False', 'Sometimes', 'Unknown'],
-    ['Fish live in trees.', 'False', 'True', 'Sometimes', 'Unknown'],
-    ['Ice is frozen water.', 'True', 'False', 'Sometimes', 'Unknown'],
-    ['There are ten days in a week.', 'False', 'True', 'Sometimes', 'Unknown'],
-    ['Plants need light to grow.', 'True', 'False', 'Sometimes', 'Unknown']
-  ]));
-  add('story-steps', 'Story Steps', 'Reading', '📚', 'Put short events in a sensible order.', order([
-    ['Put the morning steps in order.', 'Wake up', 'Brush teeth', 'Eat breakfast', 'Go to school'],
-    ['Put the plant steps in order.', 'Plant a seed', 'Water the soil', 'A sprout appears', 'A flower opens'],
-    ['Put the snack steps in order.', 'Wash the apple', 'Cut the apple', 'Put it on a plate', 'Eat it'],
-    ['Put the trip steps in order.', 'Pack a bag', 'Leave home', 'Ride the train', 'Arrive at the hotel'],
-    ['Put the letter steps in order.', 'Write a letter', 'Put it in an envelope', 'Add a stamp', 'Post it']
-  ]));
-  add('who-said-it', 'Who Said It?', 'Reading', '💬', 'Read a sentence and identify the speaker.', choose([
-    ['“Please open your books.”', 'teacher', 'chef', 'pilot', 'dentist'],
-    ['“Your meal is ready.”', 'chef', 'mechanic', 'doctor', 'farmer'],
-    ['“Your teeth look healthy.”', 'dentist', 'driver', 'artist', 'baker'],
-    ['“The train leaves at nine.”', 'station worker', 'lifeguard', 'vet', 'tailor'],
-    ['“I will put out the fire.”', 'firefighter', 'musician', 'cashier', 'writer']
-  ]));
-  add('read-and-find', 'Read and Find', 'Reading', '🔎', 'Find the detail hidden in each tiny text.', choose([
-    ['Mia has a red kite. What color is it?', 'red', 'blue', 'green', 'yellow'],
-    ['Ben feeds his cat at seven. What pet does he have?', 'cat', 'dog', 'fish', 'bird'],
-    ['The bus stops beside the bank. Where does it stop?', 'beside the bank', 'at school', 'behind the park', 'near the lake'],
-    ['Anna buys three oranges. How many?', 'three', 'two', 'four', 'five'],
-    ['Leo wears boots because it is raining. Why boots?', 'It is raining.', 'It is hot.', 'He is swimming.', 'He is indoors.']
-  ]));
-  add('best-title', 'Best Title', 'Reading', '📰', 'Pick the best title for a short passage.', choose([
-    ['Sam kicks a ball with his friends after school.', 'Football Fun', 'A Rainy Day', 'At the Library', 'Making Soup'],
-    ['Bees visit flowers and carry pollen.', 'Busy Bees', 'Fast Cars', 'Winter Snow', 'My New Shoes'],
-    ['Lily mixes flour, eggs and milk, then bakes them.', 'Baking a Cake', 'Planting Seeds', 'A Bus Ride', 'Cleaning a Room'],
-    ['A tiny seed grows roots, a stem and green leaves.', 'A Growing Plant', 'A Lost Key', 'The Blue Ocean', 'A Loud Band'],
-    ['Max packs a tent and sleeps under the stars.', 'Camping Night', 'School Lunch', 'A City Shop', 'Morning Traffic']
-  ]));
-  add('cause-and-effect', 'Cause & Effect', 'Reading', '🔗', 'Match what happened with why it happened.', match([
-    ['Match each cause to its effect.', ['It rained.', 'The ground got wet.'], ['The bell rang.', 'Class began.'], ['She was hungry.', 'She ate lunch.']],
-    ['Match each cause to its effect.', ['The sun set.', 'It became dark.'], ['He studied.', 'He passed the test.'], ['The glass fell.', 'It broke.']],
-    ['Match each cause to its effect.', ['It snowed.', 'School closed.'], ['I felt cold.', 'I put on a coat.'], ['The alarm rang.', 'I woke up.']],
-    ['Match each cause to its effect.', ['She watered it.', 'The plant grew.'], ['The dog barked.', 'The baby woke.'], ['The wind blew.', 'The kite rose.']],
-    ['Match each cause to its effect.', ['We missed the bus.', 'We were late.'], ['He practiced.', 'He played well.'], ['The power stopped.', 'The lights went out.']]
-  ]));
-  add('follow-instructions', 'Follow Instructions', 'Reading', '🧭', 'Read carefully and click exactly what is asked.', collect([
-    ['Choose the two blue things.', ['blue sky', 'red apple', 'blue whale', 'green leaf', 'yellow sun'], ['blue sky', 'blue whale']],
-    ['Choose the animals that can fly.', ['eagle', 'horse', 'butterfly', 'cow', 'sparrow'], ['eagle', 'butterfly', 'sparrow']],
-    ['Choose the words with five letters.', ['apple', 'cat', 'house', 'book', 'green'], ['apple', 'house', 'green']],
-    ['Choose things found in a kitchen.', ['oven', 'pillow', 'plate', 'fridge', 'pencil'], ['oven', 'plate', 'fridge']],
-    ['Choose actions you do quietly.', ['whisper', 'shout', 'tiptoe', 'scream', 'read'], ['whisper', 'tiptoe', 'read']]
-  ]));
-  add('fact-or-opinion', 'Fact or Opinion', 'Reading', '🧠', 'Tell checkable facts from personal opinions.', choose([
-    ['The Earth moves around the Sun.', 'Fact', 'Opinion', 'Question', 'Command'],
-    ['Chocolate ice cream is the best.', 'Opinion', 'Fact', 'Question', 'Command'],
-    ['A triangle has three sides.', 'Fact', 'Opinion', 'Question', 'Command'],
-    ['Summer is more fun than winter.', 'Opinion', 'Fact', 'Question', 'Command'],
-    ['Water freezes at 0°C.', 'Fact', 'Opinion', 'Question', 'Command']
-  ]));
-  add('feelings-reader', 'Feelings Reader', 'Reading', '😊', 'Read situations and understand feelings.', choose([
-    ['Nora got a birthday gift. She feels…', 'happy', 'angry', 'bored', 'worried', '🎁'],
-    ['Kai cannot find his puppy. He feels…', 'worried', 'proud', 'excited', 'calm', '🐕'],
-    ['A loud noise came from the dark room. Mia feels…', 'scared', 'sleepy', 'hungry', 'cheerful', '🌙'],
-    ['Leo finished a difficult puzzle. He feels…', 'proud', 'lonely', 'nervous', 'sad', '🧩'],
-    ['Ava waited for hours with nothing to do. She feels…', 'bored', 'surprised', 'brave', 'excited', '⌛']
-  ]));
-  add('mini-mysteries', 'Mini Mysteries', 'Reading', '🕵️', 'Use tiny clues to solve simple mysteries.', choose([
-    ['Wet footprints lead from the bathroom. What made them?', 'wet feet', 'a pencil', 'sunlight', 'a book'],
-    ['Crumbs are beside the empty cookie jar. Who was here?', 'a cookie eater', 'a painter', 'a swimmer', 'a gardener'],
-    ['The plants are bent and leaves are flying. What happened?', 'strong wind', 'heavy snow', 'bright sun', 'quiet music'],
-    ['A carrot has tiny bite marks. Which pet visited?', 'rabbit', 'fish', 'turtle', 'parrot'],
-    ['The snowman is smaller and a puddle is nearby. Why?', 'It became warm.', 'It became colder.', 'It snowed more.', 'It got dark.']
-  ]));
-
-  // Word power: 8 games
-  add('synonym-switch', 'Synonym Switch', 'Word Power', '🔁', 'Match words that have similar meanings.', match([
-    ['Match words with similar meanings.', ['big', 'large'], ['small', 'tiny'], ['quick', 'fast']],
-    ['Match words with similar meanings.', ['happy', 'glad'], ['smart', 'clever'], ['quiet', 'silent']],
-    ['Match words with similar meanings.', ['begin', 'start'], ['finish', 'end'], ['speak', 'talk']],
-    ['Match words with similar meanings.', ['gift', 'present'], ['road', 'street'], ['child', 'kid']],
-    ['Match words with similar meanings.', ['angry', 'mad'], ['pretty', 'beautiful'], ['easy', 'simple']]
-  ]));
-  add('compound-factory', 'Compound Factory', 'Word Power', '🏭', 'Join two small words to make one new word.', match([
-    ['Build compound words.', ['sun', 'flower'], ['rain', 'bow'], ['foot', 'ball']],
-    ['Build compound words.', ['tooth', 'brush'], ['bed', 'room'], ['class', 'room']],
-    ['Build compound words.', ['snow', 'man'], ['cup', 'cake'], ['star', 'fish']],
-    ['Build compound words.', ['play', 'ground'], ['book', 'case'], ['door', 'bell']],
-    ['Build compound words.', ['butter', 'fly'], ['fire', 'fighter'], ['news', 'paper']]
-  ]));
-  add('syllable-count', 'Syllable Count', 'Word Power', '👏', 'Count the beats in each spoken word.', choose([
-    ['How many syllables in “cat”?', '1', '2', '3', '4'],
-    ['How many syllables in “apple”?', '2', '1', '3', '4'],
-    ['How many syllables in “banana”?', '3', '1', '2', '4'],
-    ['How many syllables in “computer”?', '3', '2', '4', '5'],
-    ['How many syllables in “elephant”?', '3', '1', '2', '4']
-  ]));
-  add('prefix-power', 'Prefix Power', 'Word Power', '➕', 'See how prefixes change word meanings.', choose([
-    ['Add un- to “happy”.', 'unhappy', 'rehappy', 'dishappy', 'prehappy'],
-    ['Add re- to “write”.', 'rewrite', 'unwrite', 'prewrite', 'miswrite'],
-    ['Add dis- to “agree”.', 'disagree', 'unagree', 'reagree', 'preagree'],
-    ['Add pre- to “view”.', 'preview', 'unview', 'review', 'misview'],
-    ['Add mis- to “spell”.', 'misspell', 'unspell', 'prespell', 'respell']
-  ]));
-  add('suffix-studio', 'Suffix Studio', 'Word Power', '🧩', 'Add endings to create new words.', choose([
-    ['Teach + -er =', 'teacher', 'teachful', 'teachingly', 'teachness'],
-    ['Care + -ful =', 'careful', 'carer', 'carely', 'careness'],
-    ['Quick + -ly =', 'quickly', 'quicker', 'quickful', 'quickness'],
-    ['Kind + -ness =', 'kindness', 'kindlyer', 'kindful', 'kinding'],
-    ['Play + -ful =', 'playful', 'playness', 'playly', 'playment']
-  ]));
-  add('category-catch', 'Category Catch', 'Word Power', '🧺', 'Collect every word in the named category.', collect([
-    ['Choose all the animals.', ['tiger', 'table', 'rabbit', 'pencil', 'whale', 'window'], ['tiger', 'rabbit', 'whale']],
-    ['Choose all the foods.', ['bread', 'shirt', 'rice', 'train', 'cheese', 'cloud'], ['bread', 'rice', 'cheese']],
-    ['Choose all the places.', ['park', 'happy', 'school', 'market', 'green', 'jump'], ['park', 'school', 'market']],
-    ['Choose all the actions.', ['run', 'soft', 'sing', 'yellow', 'write', 'chair'], ['run', 'sing', 'write']],
-    ['Choose all the describing words.', ['bright', 'apple', 'quiet', 'swim', 'tiny', 'bus'], ['bright', 'quiet', 'tiny']]
-  ]));
-  add('odd-word-out', 'Odd Word Out', 'Word Power', '👀', 'Find the word that does not belong.', choose([
-    ['Which word does not belong?', 'carrot', 'apple', 'banana', 'orange'],
-    ['Which word does not belong?', 'train', 'shirt', 'jacket', 'scarf'],
-    ['Which word does not belong?', 'kitchen', 'lion', 'tiger', 'bear'],
-    ['Which word does not belong?', 'sleep', 'red', 'blue', 'green'],
-    ['Which word does not belong?', 'doctor', 'table', 'chair', 'sofa']
-  ]));
-  add('homophone-hunt', 'Homophone Hunt', 'Word Power', '👂', 'Flip cards and remember words that sound alike.', memory([
-    ['Match the words that sound alike.', ['sun', 'son'], ['sea', 'see'], ['one', 'won']],
-    ['Match the words that sound alike.', ['blue', 'blew'], ['right', 'write'], ['pair', 'pear']],
-    ['Match the words that sound alike.', ['be', 'bee'], ['night', 'knight'], ['flower', 'flour']],
-    ['Match the words that sound alike.', ['hole', 'whole'], ['hear', 'here'], ['meet', 'meat']],
-    ['Match the words that sound alike.', ['tail', 'tale'], ['week', 'weak'], ['road', 'rode']]
-  ]));
-
-  // Everyday English: 6 games
-  add('greeting-time', 'Greeting Time', 'Everyday English', '👋', 'Choose a greeting for each moment.', choose([
-    ['You meet your friend at 8 a.m.', 'Good morning!', 'Good night!', 'Goodbye!', 'See you yesterday!'],
-    ['You meet your teacher at 2 p.m.', 'Good afternoon!', 'Good night!', 'Welcome home!', 'Sweet dreams!'],
-    ['You leave a friend.', 'Goodbye!', 'Hello!', 'Good morning!', 'Welcome!'],
-    ['Someone says, “How are you?”', "I'm fine, thanks.", 'My name is table.', 'At five o’clock.', 'It is blue.'],
-    ['A guest arrives at your home.', 'Welcome!', 'Goodbye!', 'Be quiet!', 'Never mind!']
-  ]));
-  add('polite-words', 'Polite Words', 'Everyday English', '🙏', 'Use kind words in everyday situations.', choose([
-    ['You ask for water.', 'Please may I have some water?', 'Give me water.', 'Water now!', 'You get water.'],
-    ['Someone gives you a gift.', 'Thank you!', 'Be quiet!', 'Hurry up!', 'Never!'],
-    ['You step on someone’s foot.', "I'm sorry.", 'You are welcome.', 'Good luck.', 'Of course.'],
-    ['Someone says “Thank you.”', "You're welcome.", 'Excuse me.', 'Good night.', 'Help me.'],
-    ['You need to pass through a crowd.', 'Excuse me.', 'No, thanks.', 'Well done.', 'Here you are.']
-  ]));
-  add('calendar-quest', 'Calendar Quest', 'Everyday English', '📅', 'Learn days, months and seasons.', choose([
-    ['What day comes after Monday?', 'Tuesday', 'Sunday', 'Friday', 'Wednesday'],
-    ['What month comes after June?', 'July', 'May', 'August', 'January'],
-    ['Which month begins the year?', 'January', 'December', 'March', 'June'],
-    ['Which season comes after spring?', 'summer', 'winter', 'autumn', 'spring'],
-    ['How many days are in a week?', '7', '5', '10', '12']
-  ]));
-  add('clock-talk', 'Clock Talk', 'Everyday English', '🕒', 'Read useful clock times in English.', choose([
-    ['3:00 is…', "three o'clock", 'half past three', 'quarter to three', 'quarter past three', '🕒'],
-    ['6:30 is…', 'half past six', "six o'clock", 'quarter past six', 'half past five', '🕡'],
-    ['9:15 is…', 'quarter past nine', 'quarter to nine', 'half past nine', "nine o'clock", '🕘'],
-    ['11:45 is…', 'quarter to twelve', 'quarter past eleven', 'half past eleven', "eleven o'clock", '🕚'],
-    ['12:00 is…', "twelve o'clock", 'half past twelve', 'quarter to twelve', 'quarter past twelve', '🕛']
-  ]));
-  add('conversation-coach', 'Conversation Coach', 'Everyday English', '🗨️', 'Choose the best reply in a conversation.', choose([
-    ['“What is your name?”', 'My name is Lucy.', 'I am ten years old.', 'It is sunny.', 'At home.'],
-    ['“Where do you live?”', 'I live in Shanghai.', 'I like noodles.', 'I am happy.', 'It is Monday.'],
-    ['“Would you like some juice?”', 'Yes, please.', 'At six.', 'It is mine.', 'I can swim.'],
-    ['“Can you help me?”', 'Of course.', 'Blue and green.', 'Yesterday.', 'Two books.'],
-    ['“Have a nice day!”', 'You too!', 'No, it is not.', 'I have a pencil.', 'On the table.']
-  ]));
-
-  const finalLevels = [
-    { type: 'choice', prompt: 'Choose the correct plural of “mouse”.', answer: 'mice', options: ['mice', 'mouses', 'mousees', 'mices'] },
-    { type: 'spell', prompt: 'Spell the opposite of “cold”.', answer: 'HOT', visual: '🔥' },
-    { type: 'match', prompt: 'Match the final word pairs.', pairs: [['quick', 'fast'], ['begin', 'start'], ['large', 'big']] },
-    { type: 'build', prompt: 'Build the final sentence.', answer: 'English is fun to learn' },
-    { type: 'collect', prompt: 'Choose all the correct sentences.', options: ['She is happy.', 'They are ready.', 'He am tall.', 'I are here.', 'We like books.'], answers: ['She is happy.', 'They are ready.', 'We like books.'] }
+  const colors = ['#e15b4a', '#168b80', '#356ac3', '#8060b6', '#d98223', '#ce4776'];
+  const soft = ['#ffe8e3', '#e2f5f0', '#e5edff', '#eee8fb', '#fff0d8', '#fde8f0'];
+  const catalog = [
+    ['a-or-an', 'A 还是 An', '英语启蒙', 'Aa', '给单词挑选正确的冠词。', 'choice'],
+    ['adjective-match', '形容词配对', '英语启蒙', '✦', '把形容词和它的意思配在一起。', 'match'],
+    ['alphabet-order', '字母排队', '英语启蒙', 'ABC', '按字母顺序点亮单词。', 'order'],
+    ['animal-parade', '动物大游行', '生活观察', '🐾', '认识身边的小动物和它们的习性。', 'choice'],
+    ['around-the-house', '房间探险', '生活观察', '⌂', '在房间里找出正确的物品。', 'match'],
+    ['best-title', '标题小编辑', '阅读理解', '▤', '为小故事选一个最合适的标题。', 'choice'],
+    ['body-builder', '身体小百科', '生活观察', '◉', '认识身体部位和它们的作用。', 'choice'],
+    ['calendar-quest', '日历侦探', '生活观察', '▦', '点出日期、星期和季节的规律。', 'order'],
+    ['capital-letter', '大写字母站', '英语启蒙', 'A', '找出句子开头需要的大写字母。', 'choice'],
+    ['category-catch', '分类收集员', '逻辑分类', '⬡', '把属于同一类的词语全部找出来。', 'collect'],
+    ['cause-and-effect', '因果连线', '逻辑分类', '↔', '配对事情和它产生的结果。', 'match'],
+    ['clock-talk', '时钟会说话', '生活观察', '◷', '看指针，点出正确的时间。', 'choice'],
+    ['color-lab', '颜色实验室', '视觉观察', '●', '记住颜色和它们的组合。', 'memory'],
+    ['compound-factory', '合成词工厂', '英语启蒙', '▦', '把两个词拼成一个新词。', 'build'],
+    ['contraction-match', '缩写配对', '英语启蒙', '↔', '把完整表达和缩写形式配对。', 'match'],
+    ['conversation-coach', '对话接球手', '沟通表达', '☏', '为每句对话选择自然的回应。', 'choice'],
+    ['double-letter', '双字母侦探', '英语启蒙', 'WW', '找出需要双写字母的单词。', 'choice'],
+    ['dress-for-weather', '天气穿搭师', '生活观察', '☼', '根据天气为人物选择合适的衣服。', 'choice'],
+    ['fact-or-opinion', '事实还是观点', '阅读理解', '◐', '判断句子是事实还是个人看法。', 'choice'],
+    ['feelings-reader', '表情阅读器', '沟通表达', '☺', '读懂表情和语气背后的心情。', 'match'],
+    ['final-word-quest', '终极词语关', '综合挑战', '★', '五种点击玩法混合的最终挑战。', 'collect'],
+    ['follow-instructions', '指令跟随者', '逻辑分类', '☞', '按顺序完成每一条小指令。', 'order'],
+    ['food-market', '食物小市场', '生活观察', '🍎', '在食物市场里挑出正确的食材。', 'choice'],
+    ['greeting-time', '问候时间', '沟通表达', '☀', '根据场景选择合适的问候语。', 'choice'],
+    ['homophone-hunt', '同音词寻宝', '英语启蒙', '≋', '翻牌找到读音相同的词。', 'memory'],
+    ['is-are', 'Is 还是 Are', '英语启蒙', 'I/A', '给句子选出正确的 be 动词。', 'choice'],
+    ['job-match', '职业配对屋', '生活观察', '⚒', '把职业和它的工作配在一起。', 'match'],
+    ['mini-mysteries', '迷你推理社', '逻辑分类', '?', '从线索里点出唯一的答案。', 'choice'],
+    ['missing-letters', '缺字母补全', '英语启蒙', '_', '点击正确字母补全单词。', 'spell'],
+    ['nature-trail', '自然小径', '生活观察', '♧', '认识植物、地形和自然现象。', 'choice'],
+    ['odd-word-out', '找出不同类', '逻辑分类', '⊘', '四个词里找出不属于同一类的那个。', 'choice'],
+    ['on-the-move', '交通出发啦', '生活观察', '➜', '认识各种交通工具和行进方向。', 'match'],
+    ['one-or-many', '一个还是多个', '英语启蒙', '1+', '判断单数和复数的正确形式。', 'choice'],
+    ['opposite-match', '反义词碰面', '英语启蒙', '↕', '点出意思相反的词语。', 'match'],
+    ['polite-words', '礼貌用语屋', '沟通表达', '♡', '在日常场景里使用礼貌表达。', 'choice'],
+    ['prefix-power', '前缀魔法', '英语启蒙', '+', '给词根加上合适的前缀。', 'build'],
+    ['preposition-place', '位置小侦察', '逻辑分类', '⌖', '判断物品在上、下、里或旁边。', 'choice'],
+    ['pronoun-power', '代词换位赛', '英语启蒙', '我', '为句子选择准确的人称代词。', 'choice'],
+    ['question-builder', '问题拼装厂', '沟通表达', '?', '把词语按顺序拼成一个问题。', 'build'],
+    ['read-and-find', '阅读找一找', '阅读理解', '⌕', '读完短句后点出对应的细节。', 'choice'],
+    ['rhyming-pairs', '押韵小舞台', '英语启蒙', '♫', '配对结尾读音相近的单词。', 'match'],
+    ['school-bag', '书包整理员', '生活观察', '▣', '找出上学会用到的物品。', 'collect'],
+    ['sentence-builder', '句子搭建师', '英语启蒙', '↔', '把单词按正确顺序拼成句子。', 'build'],
+    ['shape-shop', '形状商店', '视觉观察', '△', '观察轮廓，选出对应的形状。', 'choice'],
+    ['sign-detective', '标志侦探', '生活观察', '⚑', '看懂常见标志和它们的含义。', 'choice'],
+    ['silent-letter', '隐藏字母', '英语启蒙', '·', '发现单词中不发音的字母。', 'spell'],
+    ['spell-animals', '动物拼写岛', '英语启蒙', '🐶', '按字母顺序拼出动物名字。', 'spell'],
+    ['spell-food', '食物拼写摊', '英语启蒙', '🍞', '按字母顺序拼出食物名字。', 'spell'],
+    ['spell-places', '地点拼写图', '英语启蒙', '⌂', '拼出教室、公园等地点。', 'spell'],
+    ['spell-school', '校园拼写屋', '英语启蒙', '✎', '拼出文具和校园里的词。', 'spell'],
+    ['story-steps', '故事排排看', '阅读理解', '▤', '把故事情节按发生顺序排好。', 'order'],
+    ['suffix-studio', '后缀工作室', '英语启蒙', '∞', '给词根加上合适的后缀。', 'build'],
+    ['syllable-count', '音节拍一拍', '英语启蒙', '∿', '数一数单词里有几个音节。', 'choice'],
+    ['synonym-switch', '近义词切换', '英语启蒙', '≈', '找出意思相近的另一个词。', 'match'],
+    ['tiny-riddles', '小小谜语局', '阅读理解', '❖', '读谜面，点出谜底。', 'choice'],
+    ['true-or-false', '真假判断所', '逻辑分类', '✓', '判断一句话是真还是假。', 'choice'],
+    ['verb-time', '动作时间机', '英语启蒙', '↻', '选择动作发生的时间。', 'choice'],
+    ['weather-watch', '天气观察站', '生活观察', '☁', '看云朵和风向，点出天气。', 'choice'],
+    ['who-said-it', '这句话谁说的', '阅读理解', '“', '根据线索找出说话的人。', 'match'],
+    ['word-families', '词语大家庭', '英语启蒙', '⌘', '找到拥有相同词根的词。', 'collect']
   ];
-  add('final-word-quest', 'Final Word Quest', 'Everyday English', '🏆', 'A five-part mix of everything you learned.', finalLevels);
 
-  global.GAMES = games;
+  const choiceSets = [
+    [['哪一个是水果？', '苹果', '桌子', '鞋子', '铅笔'], ['会飞的动物是？', '小鸟', '大象', '乌龟', '长颈鹿'], ['三角形有几条边？', '3', '2', '4', '5'], ['白天之后是？', '夜晚', '春天', '中午', '昨天'], ['下雨天需要？', '雨伞', '太阳镜', '泳衣', '扇子']],
+    [['哪一个最轻？', '羽毛', '石头', '书包', '桌子'], ['哪一个可以吃？', '面包', '蜡笔', '纽扣', '尺子'], ['谁在医院工作？', '医生', '厨师', '司机', '画家'], ['哪一个是冷的？', '冰块', '火焰', '热汤', '阳光'], ['秋天常见的颜色是？', '金黄', '粉紫', '深蓝', '亮红']],
+    [['“happy”的反义词是？', 'sad', 'fast', 'small', 'clean'], ['“big”的反义词是？', 'small', 'long', 'loud', 'warm'], ['“猫”用英文怎么说？', 'cat', 'cap', 'cut', 'car'], ['“谢谢”用英文怎么说？', 'thank you', 'hello', 'sorry', 'please'], ['数字 5 的英文是？', 'five', 'four', 'fine', 'fire']],
+    [['一天有几小时？', '24', '12', '10', '60'], ['一周有几天？', '7', '5', '8', '12'], ['哪个月份在六月后面？', '七月', '五月', '八月', '一月'], ['太阳从哪里升起？', '东方', '西方', '南方', '北方'], ['一打有多少个？', '12', '10', '8', '20']],
+    [['哪个词拼写正确？', 'school', 'scholl', 'shcool', 'scool'], ['哪个词表示“红色”？', 'red', 'read', 'ride', 'road'], ['哪一个是复数？', 'books', 'book', 'a book', 'one book'], ['句首通常用什么字母？', '大写', '小写', '数字', '符号'], ['“跑”的英文是？', 'run', 'rain', 'ring', 'ran']]
+  ];
+  const matchSets = [
+    [['猫', '喵喵叫'], ['狗', '汪汪叫'], ['牛', '哞哞叫']],
+    [['太阳', '白天'], ['月亮', '夜晚'], ['雨伞', '下雨']],
+    [['医生', '医院'], ['老师', '学校'], ['厨师', '厨房']],
+    [['大', '小'], ['快', '慢'], ['高', '矮']],
+    [['书', '阅读'], ['画笔', '画画'], ['球鞋', '运动']]
+  ];
+  const orderSets = [
+    ['第一步', '第二步', '第三步', '第四步'],
+    ['春天', '夏天', '秋天', '冬天'],
+    ['1', '2', '3', '4', '5'],
+    ['早餐', '午餐', '下午茶', '晚餐'],
+    ['起床', '刷牙', '吃饭', '出门']
+  ];
+  const spellWords = ['APPLE', 'TIGER', 'SCHOOL', 'FLOWER', 'ORANGE', 'PLANET', 'PENCIL', 'SUMMER', 'RABBIT', 'MARKET'];
+  const buildSets = [
+    ['我 喜欢 画画'], ['小鸟 在 天上 飞'], ['今天 天气 很 好'], ['我们 一起 玩吧'], ['书包 在 桌子上']
+  ];
+  const collectSets = [
+    ['苹果', '香蕉', '铅笔', '西瓜', '尺子', '橙子'],
+    ['猫', '狗', '椅子', '兔子', '狮子', '书本'],
+    ['红色', '跑步', '蓝色', '开心', '绿色', '跳跃'],
+    ['学校', '公园', '厨房', '大象', '医院', '商店'],
+    ['圆形', '正方形', '三角形', '牛奶', '星星', '长方形']
+  ];
+  const memorySets = [
+    [['太阳', '☀'], ['月亮', '☾'], ['星星', '★']],
+    [['红色', '红'], ['蓝色', '蓝'], ['绿色', '绿']],
+    [['猫', '🐱'], ['狗', '🐶'], ['兔子', '🐰']],
+    [['一', '1'], ['二', '2'], ['三', '3']],
+    [['苹果', '🍎'], ['面包', '🍞'], ['蛋糕', '🍰']]
+  ];
+
+  function makeLevels(index, type) {
+    const levels = [];
+    for (let level = 0; level < 5; level++) {
+      const seed = (index + level) % 5;
+      if (type === 'choice') {
+        const row = choiceSets[index % choiceSets.length][level];
+        levels.push({ type, prompt: row[0], answer: row[1], options: row.slice(1) });
+      } else if (type === 'match') {
+        levels.push({ type, prompt: '把两边有关联的内容配成一对。', pairs: matchSets[seed] });
+      } else if (type === 'order') {
+        levels.push({ type, prompt: '请按正确顺序依次点击。', items: orderSets[seed] });
+      } else if (type === 'spell') {
+        const answer = spellWords[(index + level) % spellWords.length];
+        levels.push({ type, prompt: `按顺序点击字母，拼出：${answer.toLowerCase()}`, answer, visual: '⌨' });
+      } else if (type === 'build') {
+        levels.push({ type, prompt: '按正确顺序拼出完整句子。', answer: buildSets[seed][0] });
+      } else if (type === 'collect') {
+        const options = collectSets[seed];
+        levels.push({ type, prompt: '把属于目标类别的内容全部点出来。', options, answers: options.filter((_, item) => item % 2 === 0) });
+      } else {
+        levels.push({ type: 'memory', prompt: '翻开卡片，找到所有相同的配对。', pairs: memorySets[seed] });
+      }
+    }
+    return levels;
+  }
+
+  global.GAMES = catalog.map((entry, index) => {
+    const [slug, title, category, icon, description, type] = entry;
+    const colorIndex = index % colors.length;
+    return { id: index + 1, slug, title, category, icon, description, type, color: colors[colorIndex], soft: soft[colorIndex], levels: makeLevels(index, type) };
+  });
 })(window);

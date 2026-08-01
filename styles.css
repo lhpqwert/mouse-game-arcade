@@ -134,9 +134,10 @@ footer span:last-child { margin-left: auto; }
 .memory-card.open, .memory-card.matched { background: white; color: var(--ink); border-color: var(--game-accent); font-size: 18px; }
 .memory-card.open::after, .memory-card.matched::after { content: none; }
 .memory-card.matched { background: #e0f5ef; border-color: var(--teal); }
-.feedback { min-height: 45px; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.feedback { min-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 700; }
 .feedback.good { color: var(--teal); }
 .feedback.bad { color: var(--red); }
+.next-level-button { min-width: 150px; padding: 10px 16px; }
 .finish-screen { max-width: 620px; text-align: center; }
 .finish-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 22px 0 28px; }
 .finish-stats div { padding: 16px; background: var(--paper); border-radius: 6px; }

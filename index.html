@@ -1,54 +1,54 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ff5c4d">
-  <meta name="description" content="60 mouse-only English mini games, each with five levels.">
-  <title>Click & Learn English Arcade</title>
+  <meta name="theme-color" content="#18232b">
+  <meta name="description" content="60 个纯鼠标点击小游戏，每个游戏 5 关，没有时间限制。">
+  <title>点击小宇宙 · 60 个鼠标小游戏</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="home-page">
   <header class="topbar">
-    <a class="brand" href="./" aria-label="Click and Learn home">
-      <img class="brand-avatar" src="assets/avatar.jpg" alt="Click & Learn mascot">
-      <span><strong>CLICK & LEARN</strong><small>English Arcade</small></span>
+    <a class="brand" href="./" aria-label="返回游戏大厅">
+      <img class="brand-avatar" src="assets/avatar.jpg" alt="站长头像">
+      <span><strong>点击小宇宙</strong><small>纯鼠标小游戏大全</small></span>
     </a>
-    <div class="site-stat"><strong>60</strong><span>games</span></div>
-    <div class="site-stat"><strong>300</strong><span>levels</span></div>
-    <button class="icon-button" id="soundToggle" type="button" title="Sound on" aria-label="Toggle sound">♪</button>
+    <div class="site-stat"><strong>60</strong><span>个游戏</span></div>
+    <div class="site-stat"><strong>300</strong><span>个关卡</span></div>
+    <button class="icon-button" id="soundToggle" type="button" title="切换声音" aria-label="切换声音">♫</button>
   </header>
 
   <main>
     <section class="intro-band">
       <div class="intro-copy">
-        <span class="eyebrow">MOUSE-ONLY ENGLISH PRACTICE</span>
-        <h1>Pick a game.<br>Learn by clicking.</h1>
-        <p>Vocabulary, spelling, grammar, reading and everyday English. Every game is a five-level mini adventure.</p>
+        <span class="eyebrow">MOUSE ONLY · NO TIMER</span>
+        <h1>点一下，<br>玩遍 60 个小挑战。</h1>
+        <p>观察、记忆、排序、配对和反应力，一套轻松的纯鼠标小游戏。每个游戏 5 关，选对后点击“下一关”才会继续。</p>
         <div class="intro-actions">
-          <button class="primary-button" id="surpriseButton" type="button">▶ Surprise me</button>
-          <span id="progressSummary">0 of 60 games completed</span>
+          <button class="primary-button" id="surpriseButton" type="button">↗ 随机来一局</button>
+          <span id="progressSummary">已完成 0 / 60 个游戏</span>
         </div>
       </div>
-      <div class="mascot-stage" aria-label="Arcade mascot">
-        <img src="assets/avatar.jpg" alt="A pink-eyed cartoon mascot">
-        <div><strong>Ready?</strong><span>Choose your first challenge!</span></div>
+      <div class="mascot-stage" aria-label="头像与欢迎语">
+        <img src="assets/avatar.jpg" alt="游戏站头像">
+        <div><strong>准备好了吗？</strong><span>挑一个你喜欢的主题，慢慢玩就好。</span></div>
       </div>
     </section>
 
     <section class="library" aria-labelledby="libraryTitle">
       <div class="library-head">
-        <div><span class="eyebrow">GAME LIBRARY</span><h2 id="libraryTitle">All 60 games</h2></div>
-        <label class="search-box"><span aria-hidden="true">⌕</span><input id="gameSearch" type="search" placeholder="Find a game" aria-label="Find a game"></label>
+        <div><span class="eyebrow">GAME LIBRARY</span><h2 id="libraryTitle">全部 60 个游戏</h2></div>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="gameSearch" type="search" placeholder="搜索游戏" aria-label="搜索游戏"></label>
       </div>
-      <nav class="filters" id="filters" aria-label="Game categories"></nav>
+      <nav class="filters" id="filters" aria-label="游戏分类"></nav>
       <div class="game-grid" id="gameGrid"></div>
-      <p class="empty-state" id="emptyState" hidden>No games found. Try another word.</p>
+      <p class="empty-state" id="emptyState" hidden>没有找到匹配的游戏，换个关键词试试。</p>
     </section>
   </main>
 
-  <footer><img src="assets/avatar.jpg" alt=""><span>Click & Learn English Arcade</span><span>60 games · 5 levels each · mouse only</span></footer>
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <footer><img src="assets/avatar.jpg" alt=""><span>点击小宇宙 · 鼠标点一点，轻松玩一局</span><span>60 个游戏 · 每个 5 关 · 无时间限制</span></footer>
+  <script src="data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

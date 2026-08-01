@@ -1,5 +1,7 @@
 (function () {
-  const slug = location.pathname.split('/').filter(Boolean).at(-1) || new URLSearchParams(location.search).get('game');
+  const parts = location.pathname.split('/').filter(Boolean);
+  const gameMarker = parts.lastIndexOf('games');
+  const slug = gameMarker >= 0 ? parts[gameMarker + 1] : new URLSearchParams(location.search).get('game');
   const game = GAMES.find(item => item.slug === slug) || GAMES[0];
   const ui = {
     area: document.querySelector('#playArea'), feedback: document.querySelector('#feedback'),
@@ -11,15 +13,15 @@
     restart: document.querySelector('#restartButton'), sound: document.querySelector('#soundToggle'),
     toast: document.querySelector('#toast')
   };
-  const progressStore = JSON.parse(localStorage.getItem('englishArcadeProgress') || '{}');
+  const progressStore = JSON.parse(localStorage.getItem('clickUniverseProgress') || '{}');
   let levelIndex = 0;
   let score = 0;
   let mistakes = 0;
   let locked = false;
   let audioContext;
 
-  const modeNames = { choice: 'Choose one', match: 'Match pairs', order: 'Click in order', spell: 'Spell it', build: 'Build a sentence', collect: 'Choose all', memory: 'Memory pairs' };
-  document.title = `${game.title} · Click & Learn`;
+  const modeNames = { choice: '选择一个', match: '点击配对', order: '按顺序点击', spell: '字母拼写', build: '拼出句子', collect: '找出全部', memory: '记忆翻牌' };
+  document.title = `${game.title} · 点击小宇宙`;
   document.documentElement.style.setProperty('--game-accent', game.color);
   document.documentElement.style.setProperty('--game-soft', game.soft);
   ui.title.textContent = game.title;
@@ -30,7 +32,7 @@
   ui.track.replaceChildren(...game.levels.map((_, index) => {
     const dot = document.createElement('span');
     dot.className = 'level-dot';
-    dot.setAttribute('aria-label', `Level ${index + 1}`);
+    dot.setAttribute('aria-label', `第 ${index + 1} 关`);
     return dot;
   }));
 
@@ -44,7 +46,7 @@
   }
 
   function beep(frequency = 620, duration = .06) {
-    if (localStorage.getItem('englishArcadeMuted') === '1') return;
+    if (localStorage.getItem('clickUniverseMuted') === '1') return;
     try {
       audioContext ||= new AudioContext();
       const oscillator = audioContext.createOscillator();
@@ -72,19 +74,21 @@
     return element;
   }
 
-  function startScreen() {
-    ui.area.innerHTML = `<div class="start-screen"><div class="start-icon">${game.icon}</div><span class="prompt-kicker">GAME ${String(game.id).padStart(2, '0')} · 5 LEVELS</span><h2>${game.title}</h2><p>${game.description} Click the answers, tiles or cards to complete every level.</p><button class="primary-button" id="startGame" type="button">▶ Start level 1</button></div>`;
-    ui.level.textContent = 'Ready to play';
-    ui.mode.textContent = 'Mouse only';
-    ui.progress.style.width = '0%';
-    updateDots();
-    document.querySelector('#startGame').addEventListener('click', renderLevel);
-  }
-
   function updateDots() {
     [...ui.track.children].forEach((dot, index) => {
       dot.className = `level-dot${index < levelIndex ? ' done' : index === levelIndex && levelIndex < 5 ? ' active' : ''}`;
     });
+  }
+
+  function startScreen() {
+    ui.area.innerHTML = `<div class="start-screen"><div class="start-icon">${game.icon}</div><span class="prompt-kicker">第 ${String(game.id).padStart(2, '0')} 个游戏 · 共 5 关</span><h2>${game.title}</h2><p>${game.description} 全程没有时间限制，选对后点击“下一关”才会继续。</p><button class="primary-button" id="startGame" type="button">▶ 开始第 1 关</button></div>`;
+    ui.level.textContent = '准备开始';
+    ui.mode.textContent = '纯鼠标点击';
+    ui.progress.style.width = '0%';
+    ui.feedback.textContent = '';
+    ui.feedback.className = 'feedback';
+    updateDots();
+    document.querySelector('#startGame').addEventListener('click', renderLevel);
   }
 
   function levelFrame(level) {
@@ -92,8 +96,8 @@
     locked = false;
     ui.feedback.textContent = '';
     ui.feedback.className = 'feedback';
-    ui.level.textContent = `Level ${levelIndex + 1} of 5`;
-    ui.mode.textContent = modeNames[level.type] || 'Challenge';
+    ui.level.textContent = `第 ${levelIndex + 1} 关 / 5`;
+    ui.mode.textContent = modeNames[level.type] || '点击挑战';
     ui.progress.style.width = `${(levelIndex + 1) * 20}%`;
     updateDots();
     const view = document.createElement('div');
@@ -103,27 +107,31 @@
     return view;
   }
 
-  function wrong(message = 'Try another answer.') {
+  function wrong(message = '再想一想，选对后才能继续。') {
     mistakes++;
     ui.feedback.textContent = message;
     ui.feedback.className = 'feedback bad';
     beep(180, .08);
   }
 
-  function completeLevel(message = 'Great job!') {
+  function completeLevel(message = '答对了！') {
     if (locked) return;
     locked = true;
     const points = Math.max(50, 100 - mistakes * 10);
     score += points;
     ui.score.textContent = score;
-    ui.feedback.textContent = `${message} +${points}`;
-    ui.feedback.className = 'feedback good';
-    beep(720, .08);
-    setTimeout(() => {
+    ui.feedback.replaceChildren();
+    const result = document.createElement('span');
+    result.textContent = `${message}  +${points} 分`;
+    const nextButton = button(levelIndex === game.levels.length - 1 ? '完成游戏 →' : '下一关 →', 'primary-button next-level-button');
+    nextButton.addEventListener('click', () => {
       levelIndex++;
       if (levelIndex >= game.levels.length) finishGame();
       else renderLevel();
-    }, 850);
+    });
+    ui.feedback.append(result, nextButton);
+    ui.feedback.className = 'feedback good';
+    beep(720, .08);
   }
 
   function renderChoice(level, view) {
@@ -135,7 +143,7 @@
         if (locked) return;
         if (option === level.answer) {
           item.classList.add('correct');
-          completeLevel('Correct!');
+          completeLevel('选择正确！');
         } else {
           item.classList.remove('wrong');
           void item.offsetWidth;
@@ -167,17 +175,17 @@
         matches++;
         leftPick = rightPick = null;
         beep(610);
-        if (matches === level.pairs.length) completeLevel('All pairs matched!');
+        if (matches === level.pairs.length) completeLevel('全部配对成功！');
       } else {
         const oldLeft = leftPick;
         const oldRight = rightPick;
         oldLeft.classList.add('wrong');
         oldRight.classList.add('wrong');
-        wrong('Those do not match yet.');
+        wrong('这两个还不是一对。');
         setTimeout(() => {
           oldLeft.classList.remove('picked', 'wrong');
           oldRight.classList.remove('picked', 'wrong');
-        }, 450);
+        }, 350);
         leftPick = rightPick = null;
       }
     };
@@ -212,7 +220,7 @@
   function renderOrder(level, view) {
     const target = document.createElement('div');
     target.className = 'order-target';
-    target.textContent = 'Click the first item';
+    target.textContent = '从第一项开始';
     const bank = document.createElement('div');
     bank.className = 'order-bank';
     let next = 0;
@@ -229,8 +237,8 @@
           item.classList.add('used');
           next++;
           beep(610);
-          if (next === level.items.length) completeLevel('Perfect order!');
-        } else wrong(`Look for “${level.items[next]}” next.`);
+          if (next === level.items.length) completeLevel('顺序完全正确！');
+        } else wrong(`下一项应该是“${level.items[next]}”。`);
       });
       bank.append(item);
     });
@@ -238,10 +246,10 @@
   }
 
   function renderBuild(level, view) {
-    const words = level.answer.split(' ');
+    const words = level.answer.split(/\s+/);
     const target = document.createElement('div');
     target.className = 'sentence-target';
-    target.textContent = 'Build the sentence here';
+    target.textContent = '点击词语，把句子放在这里';
     const bank = document.createElement('div');
     bank.className = 'word-bank';
     let next = 0;
@@ -258,8 +266,8 @@
           item.classList.add('used');
           next++;
           beep(610);
-          if (next === words.length) completeLevel('Sentence complete!');
-        } else wrong(`Choose word ${next + 1}.`);
+          if (next === words.length) completeLevel('句子拼好了！');
+        } else wrong(`请先点击第 ${next + 1} 个词。`);
       });
       bank.append(item);
     });
@@ -283,8 +291,8 @@
           next++;
           target.textContent = answer.map((letter, index) => index < next ? letter : '_').join(' ');
           beep(610);
-          if (next === answer.length) completeLevel('Spelled correctly!');
-        } else wrong(`The next letter is not “${data.label}”.`);
+          if (next === answer.length) completeLevel('拼写正确！');
+        } else wrong(`下一个字母不是 ${data.label}。`);
       });
       bank.append(item);
     });
@@ -303,14 +311,14 @@
           found.add(option);
           item.classList.add('selected', 'correct');
           beep(610);
-          ui.feedback.textContent = `${found.size} of ${level.answers.length} found`;
+          ui.feedback.textContent = `已找到 ${found.size} / ${level.answers.length} 个`;
           ui.feedback.className = 'feedback good';
-          if (found.size === level.answers.length) completeLevel('You found them all!');
+          if (found.size === level.answers.length) completeLevel('全部找到了！');
         } else {
           item.classList.remove('wrong');
           void item.offsetWidth;
           item.classList.add('wrong');
-          wrong('That one does not belong.');
+          wrong('这个不属于目标类别。');
         }
       });
       grid.append(item);
@@ -337,13 +345,13 @@
             open = [];
             matched++;
             beep(610);
-            if (matched === level.pairs.length) completeLevel('Memory cleared!');
+            if (matched === level.pairs.length) completeLevel('记忆配对完成！');
           } else {
             const current = [...open];
-            mistakes++;
             beep(180, .08);
-            setTimeout(() => current.forEach(card => card.classList.remove('open')), 650);
+            setTimeout(() => current.forEach(card => card.classList.remove('open')), 550);
             open = [];
+            wrong('这两张不一样，再试一次。');
           }
         }
       });
@@ -365,15 +373,15 @@
     const oldBest = Number(progressStore[game.slug]?.best || 0);
     const best = Math.max(oldBest, score);
     progressStore[game.slug] = { completed: true, best };
-    localStorage.setItem('englishArcadeProgress', JSON.stringify(progressStore));
+    localStorage.setItem('clickUniverseProgress', JSON.stringify(progressStore));
     ui.best.textContent = best;
-    ui.level.textContent = 'All levels complete';
-    ui.mode.textContent = 'Great work';
+    ui.level.textContent = '5 关全部完成';
+    ui.mode.textContent = '挑战完成';
     ui.progress.style.width = '100%';
     const nextGame = GAMES[game.id % GAMES.length];
-    ui.area.innerHTML = `<div class="finish-screen"><div class="finish-icon">🏆</div><span class="prompt-kicker">GAME COMPLETE</span><h2>Five levels cleared!</h2><p>You finished ${game.title}. Your progress has been saved on this device.</p><div class="finish-stats"><div><strong>${score}</strong><span>final score</span></div><div><strong>${best}</strong><span>best score</span></div></div><div class="finish-actions"><a class="primary-button" href="../${nextGame.slug}/">▶ Next game</a><a class="secondary-button" href="../../index.html">All games</a></div></div>`;
+    ui.area.innerHTML = `<div class="finish-screen"><div class="finish-icon">★</div><span class="prompt-kicker">GAME COMPLETE</span><h2>恭喜，五关通关！</h2><p>你完成了「${game.title}」。进度已经保存在这台设备上。</p><div class="finish-stats"><div><strong>${score}</strong><span>本局得分</span></div><div><strong>${best}</strong><span>历史最佳</span></div></div><div class="finish-actions"><a class="primary-button" href="../${nextGame.slug}/">→ 下一款游戏</a><a class="secondary-button" href="../../index.html">返回大厅</a></div></div>`;
     ui.feedback.textContent = '';
-    showToast('Progress saved');
+    showToast('通关进度已保存');
   }
 
   function restart() {
@@ -385,12 +393,12 @@
 
   ui.restart.addEventListener('click', restart);
   ui.sound.addEventListener('click', () => {
-    const muted = localStorage.getItem('englishArcadeMuted') === '1';
-    localStorage.setItem('englishArcadeMuted', muted ? '0' : '1');
-    ui.sound.textContent = muted ? '♪' : '×';
-    ui.sound.title = muted ? 'Sound on' : 'Sound off';
-    showToast(muted ? 'Sound on' : 'Sound off');
+    const muted = localStorage.getItem('clickUniverseMuted') === '1';
+    localStorage.setItem('clickUniverseMuted', muted ? '0' : '1');
+    ui.sound.textContent = muted ? '♫' : '🔇';
+    ui.sound.title = muted ? '声音已开启' : '声音已关闭';
+    showToast(muted ? '声音已开启' : '声音已关闭');
   });
-  if (localStorage.getItem('englishArcadeMuted') === '1') ui.sound.textContent = '×';
+  if (localStorage.getItem('clickUniverseMuted') === '1') ui.sound.textContent = '🔇';
   startScreen();
 })();
